@@ -1,0 +1,136 @@
+/* Fee Installment & Retention Tracker — the few components the shared kit does
+   not carry: the signal cards, the traffic-light chips, the ledger table and
+   the prepared-message panel. Everything is built from the kit's own tokens so
+   light and dark both work without a second set of colours. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.mono { font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; }
+
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+.siteline { display: grid; grid-template-columns: 190px 1fr; gap: 14px; align-items: end; margin: 22px 0 0; }
+.siteline .field { margin: 0; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 120px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+.counts .c.grey { border-left: 3px solid var(--line-2); }
+
+/* traffic-light chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+.chip.grey::before { background: var(--line-2); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.board { min-width: 760px; }
+table.board td.mono { font-family: var(--mono); font-size: .8rem; }
+table.board td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.board tr.gone td { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+table.board tr.struck td { opacity: .55; }
+table.board tr.struck td.kind { text-decoration: line-through; }
+table.board td.acts { white-space: nowrap; }
+table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
+
+/* the verdict panel, and the signals under it */
+.verdict { border-radius: var(--radius); border: 1px solid var(--line); padding: 18px 20px; margin: 4px 0 16px; }
+.verdict.flagged { border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+  background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.verdict.incomplete { border-color: color-mix(in srgb, var(--warn) 45%, var(--line));
+  background: color-mix(in srgb, var(--warn) 8%, var(--surface)); }
+.verdict.quiet { border-color: var(--line-2); background: var(--surface-2); }
+.verdict .k { font-size: .76rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+.verdict .v { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 6px; line-height: 1.2; }
+.verdict.flagged .v { color: var(--bad); }
+.verdict.incomplete .v { color: var(--warn); }
+.verdict .disclaimer { font-size: .84rem; color: var(--ink-2); margin: 10px 0 0;
+  border-top: 1px solid var(--line); padding-top: 10px; }
+
+.signal { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 14px 16px; margin: 10px 0; border-left: 3px solid var(--line-2); }
+.signal.fired { border-left-color: var(--bad); }
+.signal.no-data { border-left-color: var(--warn); }
+.signal.clear { border-left-color: var(--ok); }
+.signal .head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.signal .head .name { font-weight: 700; }
+.signal .observed { margin: 8px 0 0; font-size: .95rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.signal .rule { margin: 4px 0 0; font-size: .8rem; color: var(--ink-3); }
+.signal ul.detail { margin: 10px 0 0; padding-left: 18px; }
+.signal ul.detail li { font-size: .84rem; color: var(--ink-2); margin: 3px 0; font-variant-numeric: tabular-nums; }
+
+.missing { border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); border-left: 3px solid var(--warn);
+  border-radius: 8px; background: var(--surface-2); padding: 11px 14px; margin: 12px 0; font-size: .86rem; color: var(--ink-2); }
+.missing ul { margin: 6px 0 0; padding-left: 18px; }
+
+.cycle-warn { font-size: .85rem; border-radius: 8px; padding: 11px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); border-left: 3px solid var(--warn); background: var(--surface-2); color: var(--ink-2); }
+
+/* bases list */
+.basis-row { border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2);
+  padding: 10px 13px; margin-bottom: 8px; }
+.basis-row .name2 { font-weight: 600; font-size: .9rem; }
+.basis-row .where2 { font-size: .82rem; color: var(--ink-3); margin: 3px 0 0; }
+
+/* the prepared message */
+.prepared { border: 1px solid var(--line); border-top: 3px solid var(--tool); border-radius: var(--radius);
+  background: var(--surface); padding: 16px 18px; margin: 14px 0; }
+.prepared h3 { margin: 0 0 4px; font-size: 1rem; }
+.prepared .to { font-size: .84rem; color: var(--ink-3); margin: 0 0 10px; font-family: var(--mono); }
+.prepared textarea { width: 100%; min-height: 160px; font: inherit; font-size: .88rem; line-height: 1.5;
+  border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  padding: 11px 12px; resize: vertical; }
+.prepared textarea:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+.prepared .linkbox { margin: 12px 0 0; font-size: .82rem; }
+.prepared .linkbox a { font-family: var(--mono); overflow-wrap: anywhere; }
+.prepared .problems { margin: 10px 0 0; padding-left: 18px; }
+.prepared .problems li { font-size: .84rem; color: var(--warn); margin: 3px 0; }
+.prepared .status { font-family: var(--mono); font-size: .72rem; padding: 3px 8px; border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); color: var(--warn); }
+
+.sentlog { font-size: .84rem; color: var(--ink-2); margin: 12px 0 0; }
+
+@media (max-width: 680px) {
+  /* Two date inputs side by side are unreadable at phone width, and a date
+     input will not shrink below its own controls. */
+  .row2, .row3, .siteline { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  #data-file { display: none; }
+  .brand .tag { display: none; }
+}
+
+@media print {
+  .tabs, .flash, .siteline, .btnrow, .cycle-warn { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .signal, .verdict { break-inside: avoid; }
+  .hero .lede, .hero .who { display: none; }
+}

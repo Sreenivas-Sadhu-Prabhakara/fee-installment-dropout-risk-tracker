@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Fee Installment &amp; Retention Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Fees &amp; Retention <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Coaching centres &amp; vocational institutes · India and the Philippines</p>
+    <h1>Fee installments, and which students to go and talk to</h1>
+    <p class="lede">An append-only fee ledger whose balances are replayed, never stored — and a flag built from three signals you can see and change. No risk score, no prediction: the installments that are overdue, the attendance over a window you set, and the direction of the last few test scores, each printed with the threshold it was measured against.</p>
+    <div class="who">
+      <span class="pill">Coaching centres, tuition classes, vocational institutes</span>
+      <span class="pill reg">Append-only · integer paise · no outbound calls</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look back to where a student stood last term</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label for="student-pick">Student <span class="hint">choose one to open their ledger</span></label>
+      <select id="student-pick"></select>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Review board</button>
+    <button type="button" data-tab="student" aria-pressed="false">Student</button>
+    <button type="button" data-tab="record" aria-pressed="false">Record something</button>
+    <button type="button" data-tab="remind" aria-pressed="false">Prepare a reminder</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Thresholds &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── review board ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>Who might be slipping away</h2>
+    <div class="counts" id="board-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="board-table">
+        <thead>
+          <tr>
+            <th>Flag</th><th>Student</th><th>Signals that fired</th>
+            <th class="num">Outstanding</th><th class="num">Overdue</th><th>Last marked sent</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>No students yet. Add one under <strong>Record something</strong>, then give them a fee plan.</p>
+    <div class="note" id="board-note"></div>
+  </section>
+
+  <!-- ───────── student ───────── -->
+  <section class="card panel" id="panel-student" hidden>
+    <h2 id="student-name">No student chosen</h2>
+    <p class="hint" id="student-sub"></p>
+
+    <div id="assessment"></div>
+
+    <h3 class="sub">Fee plan, replayed against the receipts</h3>
+    <div class="tablewrap">
+      <table class="breakdown board" id="plan-table">
+        <thead>
+          <tr><th>#</th><th>Installment</th><th>Due</th><th class="num">Amount</th><th class="num">Paid</th><th class="num">Short</th><th>State</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="plan-empty" hidden></p>
+    <div class="counts" id="fee-counts"></div>
+    <p class="note" id="rounding-note"></p>
+
+    <h3 class="sub">The ledger, in the order it was written</h3>
+    <p class="hint">Nothing here can be edited or deleted. A mistake is corrected by appending a new entry that names the one it supersedes, and both stay visible. <strong>Recorded</strong> is when this tool wrote the row; <strong>on</strong> is the date you said the thing happened.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="ledger-table">
+        <thead>
+          <tr><th class="num">#</th><th>Kind</th><th>On</th><th>Recorded</th><th>Detail</th><th class="num">Amount</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="ledger-empty" hidden>Nothing recorded for this student yet.</p>
+  </section>
+
+  <!-- ───────── record ───────── -->
+  <section class="card panel" id="panel-record" hidden>
+    <h2>Record something</h2>
+
+    <h3 class="sub">A new student</h3>
+    <div class="row2">
+      <div class="field"><label for="new-name">Name</label><div class="inp"><input type="text" id="new-name" maxlength="120" autocomplete="off"></div></div>
+      <div class="field"><label for="new-course">Course</label><div class="inp"><input type="text" id="new-course" maxlength="120" autocomplete="off"></div></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="new-batch">Batch</label><div class="inp"><input type="text" id="new-batch" maxlength="80" autocomplete="off"></div></div>
+      <div class="field"><label for="new-phone">Student's phone</label><div class="inp"><input type="tel" id="new-phone" maxlength="24" autocomplete="off"></div></div>
+      <div class="field"><label for="new-guardian">Guardian's phone</label><div class="inp"><input type="tel" id="new-guardian" maxlength="24" autocomplete="off"></div></div>
+    </div>
+    <div class="field"><label for="new-enrolled">Enrolled on</label><div class="inp"><input type="date" id="new-enrolled"></div></div>
+    <div class="btnrow"><button class="btn" type="button" id="add-student">Add the student</button></div>
+    <p class="note">Names, numbers, attendance and test scores stay in the one local file shown at the top of this page. Nothing is sent anywhere, and no identifier goes into a log or an export's file name.</p>
+
+    <h3 class="sub" id="record-for">A fee plan</h3>
+    <p class="hint">A plan restates the <em>whole</em> schedule. Rescheduling mid-course means appending a new plan effective from the day you agreed it — the old one stays in the ledger, and the new one is the schedule in force from its date.</p>
+    <div class="row3">
+      <div class="field"><label for="plan-total">Total fee <span class="hint" id="plan-total-unit"></span></label><div class="inp"><input type="text" id="plan-total" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="field"><label for="plan-count">Installments</label><div class="inp"><input type="number" id="plan-count" min="1" max="120" step="1" value="3"></div></div>
+      <div class="field"><label for="plan-every">Every (months)</label><div class="inp"><input type="number" id="plan-every" min="0" max="24" step="1" value="1"></div></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="plan-first">First installment due</label><div class="inp"><input type="date" id="plan-first"></div></div>
+      <div class="field"><label for="plan-effective">Plan effective from <span class="hint">the day it was agreed</span></label><div class="inp"><input type="date" id="plan-effective"></div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" type="button" id="plan-preview">Work out the installments</button>
+      <button class="btn" type="button" id="plan-save" disabled>Append this plan</button>
+    </div>
+    <div id="plan-preview-out"></div>
+
+    <h3 class="sub">A receipt</h3>
+    <div class="row3">
+      <div class="field"><label for="rc-amount">Amount</label><div class="inp"><input type="text" id="rc-amount" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="field"><label for="rc-date">Received on</label><div class="inp"><input type="date" id="rc-date"></div></div>
+      <div class="field"><label for="rc-method">Method</label>
+        <select id="rc-method"><option>cash</option><option>upi</option><option>bank transfer</option><option>cheque</option><option>card</option><option>gcash</option><option>other</option></select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="rc-no">Receipt number <span class="hint">from your own book</span></label><div class="inp"><input type="text" id="rc-no" maxlength="40" autocomplete="off"></div></div>
+      <div class="field"><label for="rc-note">Note</label><div class="inp"><input type="text" id="rc-note" maxlength="200" autocomplete="off"></div></div>
+    </div>
+    <div class="btnrow"><button class="btn" type="button" id="add-receipt">Append the receipt</button></div>
+
+    <h3 class="sub">Attendance</h3>
+    <p class="hint">One row per day, per week, or per month — whatever you keep. Sessions held against sessions attended.</p>
+    <div class="row3">
+      <div class="field"><label for="at-date">Up to</label><div class="inp"><input type="date" id="at-date"></div></div>
+      <div class="field"><label for="at-sessions">Sessions held</label><div class="inp"><input type="number" id="at-sessions" min="1" max="400" step="1" value="1"></div></div>
+      <div class="field"><label for="at-attended">Attended</label><div class="inp"><input type="number" id="at-attended" min="0" max="400" step="1" value="1"></div></div>
+    </div>
+    <div class="btnrow"><button class="btn" type="button" id="add-attendance">Append the attendance</button></div>
+
+    <h3 class="sub">A test score</h3>
+    <div class="row3">
+      <div class="field"><label for="ts-name">Test</label><div class="inp"><input type="text" id="ts-name" maxlength="80" autocomplete="off"></div></div>
+      <div class="field"><label for="ts-score">Score</label><div class="inp"><input type="number" id="ts-score" min="0" step="1"></div></div>
+      <div class="field"><label for="ts-max">Out of</label><div class="inp"><input type="number" id="ts-max" min="1" step="1" value="100"></div></div>
+    </div>
+    <div class="field"><label for="ts-date">Sat on</label><div class="inp"><input type="date" id="ts-date"></div></div>
+    <div class="btnrow"><button class="btn" type="button" id="add-test">Append the score</button></div>
+
+    <h3 class="sub">A refund, or a withdrawal</h3>
+    <p class="hint">A withdrawal stops the installments falling due after that date from being counted as owed. A refund is money going back out, and it needs a reason.</p>
+    <div class="row3">
+      <div class="field"><label for="wd-date">On</label><div class="inp"><input type="date" id="wd-date"></div></div>
+      <div class="field"><label for="wd-amount">Refund amount <span class="hint">leave empty to record only a withdrawal</span></label><div class="inp"><input type="text" id="wd-amount" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="field"><label for="wd-note">Reason</label><div class="inp"><input type="text" id="wd-note" maxlength="200" autocomplete="off"></div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" type="button" id="add-withdrawal">Append a withdrawal</button>
+      <button class="btn" type="button" id="add-refund">Append a refund</button>
+    </div>
+
+    <h3 class="sub">Correct an entry</h3>
+    <p class="hint">Pick the row that is wrong and append the right one. Both stay in the ledger for ever; the old one is struck through and the new one says what was wrong with it.</p>
+    <div class="row2">
+      <div class="field"><label for="cx-entry">The entry to correct</label><select id="cx-entry"></select></div>
+      <div class="field"><label for="cx-note">What was wrong with it</label><div class="inp"><input type="text" id="cx-note" maxlength="200" autocomplete="off"></div></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="cx-date">Corrected date</label><div class="inp"><input type="date" id="cx-date"></div></div>
+      <div class="field"><label for="cx-amount">Corrected amount</label><div class="inp"><input type="text" id="cx-amount" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="field"><label for="cx-extra">Corrected sessions / score <span class="hint">attendance or test rows</span></label><div class="inp"><input type="text" id="cx-extra" maxlength="20" autocomplete="off" placeholder="7/10"></div></div>
+    </div>
+    <div class="btnrow"><button class="btn" type="button" id="add-correction">Append the correction</button></div>
+  </section>
+
+  <!-- ───────── reminders ───────── -->
+  <section class="card panel" id="panel-remind" hidden>
+    <h2>Prepare a reminder</h2>
+    <div class="cycle-warn" id="never-sends"></div>
+    <div class="row3">
+      <div class="field"><label for="rm-template">Draft</label><select id="rm-template"></select></div>
+      <div class="field"><label for="rm-channel">Carried by</label>
+        <select id="rm-channel"><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select>
+      </div>
+      <div class="field"><label for="rm-to">Addressed to</label>
+        <select id="rm-to"><option value="guardian">Guardian</option><option value="student">Student</option></select>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn" type="button" id="rm-draft">Draft it</button></div>
+    <div id="rm-out"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Thresholds, and where every one of them came from</h2>
+    <div class="cycle-warn" id="no-statute"></div>
+
+    <div class="row2">
+      <div class="field"><label for="st-centre">Centre name <span class="hint">used in the message drafts</span></label><div class="inp"><input type="text" id="st-centre" maxlength="120" autocomplete="off"></div></div>
+      <div class="field"><label for="st-currency">Currency</label><select id="st-currency"></select></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="st-cc">Dialling code</label><div class="inp"><input type="text" id="st-cc" maxlength="4" inputmode="numeric" autocomplete="off"></div></div>
+      <div class="field"><label for="st-grace">Grace days after a due date</label><div class="inp"><input type="number" id="st-grace" min="0" max="365" step="1"></div></div>
+      <div class="field"><label for="st-overdue">Overdue installments that fire</label><div class="inp"><input type="number" id="st-overdue" min="1" max="60" step="1"></div></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="st-window">Attendance window (days)</label><div class="inp"><input type="number" id="st-window" min="1" max="730" step="1"></div></div>
+      <div class="field"><label for="st-floor">Attendance floor (%)</label><div class="inp"><input type="number" id="st-floor" min="1" max="100" step="1"></div></div>
+      <div class="field"><label for="st-flagat">Flag at how many signals</label><div class="inp"><input type="number" id="st-flagat" min="1" max="3" step="1"></div></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="st-tests">Tests compared each side</label><div class="inp"><input type="number" id="st-tests" min="1" max="20" step="1"></div></div>
+      <div class="field"><label for="st-drop">Fall in the average that fires (%)</label><div class="inp"><input type="number" id="st-drop" min="1" max="100" step="1"></div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" type="button" id="save-params">Save the thresholds</button>
+      <button class="btn" type="button" id="reset-params">Back to the defaults</button>
+    </div>
+
+    <h3 class="sub">Where each figure comes from</h3>
+    <div id="bases"></div>
+
+    <h3 class="sub">Money</h3>
+    <p class="note" id="rounding-full"></p>
+
+    <h3 class="sub">Your data</h3>
+    <p class="note">Everything is in one file: <span class="mono" id="data-file-full"></span>. It is written with owner-only permissions and atomically, so an interrupted write cannot corrupt what you had. Back it up by copying that one file. It holds children's names, phone numbers, attendance and test scores.</p>
+    <div class="btnrow">
+      <a class="btn" id="dl-ledger" href="/api/ledger.csv" download>Download the ledger (CSV)</a>
+      <a class="btn" id="dl-review" href="/api/review.csv" download>Download the review board (CSV)</a>
+    </div>
+    <p class="hint">Neither file name carries a student's name or id. The contents are your register, so treat the download as you would the register itself.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

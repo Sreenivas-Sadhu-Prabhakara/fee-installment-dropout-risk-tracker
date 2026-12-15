@@ -1,0 +1,19 @@
+# the built binary
+/fee-installment-dropout-risk-tracker
+/fee-installment-dropout-risk-tracker.exe
+
+# the register — these are somebody's students, never commit them
+*-data.json
+*-data.json.tmp-*
+fee-ledger-export.csv
+retention-review-export.csv
+
+# scratch space for local runs and the browser check
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

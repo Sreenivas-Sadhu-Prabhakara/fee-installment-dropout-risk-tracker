@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Fee Installment &amp; Retention Tracker · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for coaching centres and vocational institutes: an append-only installment fee ledger whose balances are replayed rather than stored, and a transparent three-signal retention flag — overdue installments, attendance and test trend — with every threshold editable and every value printed. No risk score, no prediction, no outbound calls.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Fees &amp; Retention <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education · coaching centres &amp; vocational institutes · India and the Philippines</p>
+    <h1>Fee installments, and which students to go and talk to</h1>
+    <p class="lede">A centre notices a student has gone once the seat is empty and the fee is unrecoverable. The earliest signs are already in the centre's own books — a missed installment, a thin month of attendance, two test scores going the wrong way — but they sit in three different registers and nobody reads them together. This reads them together, keeps the fee ledger append-only, and shows exactly which signals fired and against which thresholds.</p>
+    <div class="who">
+      <span class="pill">Coaching centres, tuition classes, vocational institutes</span>
+      <span class="pill reg">Append-only ledger · integer paise · no outbound calls</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+
+    <p><strong>It keeps the fee ledger properly.</strong> Every fee plan, receipt, refund and withdrawal is an entry appended to one list. There is no edit path and no delete path anywhere in the tool — not in the interface, not in the API, not in the Go package behind them. A mistake is corrected by appending a new entry that names the one it supersedes; the old row stays visible, struck through, and the correction says what was wrong with it. Two dates sit side by side on every row and the interface labels both: <em>recorded</em>, which is when the tool wrote the row and which nothing can set, and <em>on</em>, which is the day you say the thing happened.</p>
+
+    <p><strong>No balance is stored.</strong> Not one. What a student owes is worked out each time it is asked for, by replaying the schedule in force against the receipts. That is why appending a correction today puts last September's figure right, and why a balance in this tool cannot quietly disagree with the entries underneath it.</p>
+
+    <p><strong>It flags students, and shows its working.</strong> Three signals, each with a threshold the centre sets:</p>
+
+<pre>Flagged: 3 signals fired, and this centre flags at 2 signals
+
+Overdue installments                                            fired
+  2 installments overdue · ₹16,333.32 short
+  Rule: fires at 2 installments overdue · the setting is "overdueInstallments"
+  · Installment 2: due 2026-10-05, ₹0.00 of ₹8,166.66 paid, ₹8,166.66 short, 71 days late
+  · Installment 3: due 2026-11-05, ₹0.00 of ₹8,166.66 paid, ₹8,166.66 short, 40 days late
+
+Attendance                                                      fired
+  53.8% over the last 30 days (14 of 26 sessions)
+  Rule: fires below 60% over the last 30 days · the setting is "attendanceFloorPct"
+
+Test scores                                                     fired
+  down 18%, from 80.0% to 65.5%
+  Rule: fires at a 15% or larger fall · the setting is "testDropPct"
+  · earlier · Unit 1 on 2026-10-05: 80/100 (80.0%)
+  · earlier · Unit 2 on 2026-10-26: 80/100 (80.0%)
+  · recent  · Unit 3 on 2026-11-16: 66/100 (66.0%)
+  · recent  · Unit 4 on 2026-12-07: 65/100 (65.0%)</pre>
+
+    <p>Every figure in that block is on the screen: the threshold as the centre configured it, the values it was measured against, the window it looked at, and the name of the setting that would change it. A principal who disagrees with a flag can see precisely why it fired and move the number that caused it, and every student is re-measured as soon as they do.</p>
+
+    <p><strong>It prepares reminders you send yourself.</strong> A draft, and a <code>wa.me</code> or <code>sms:</code> link that opens WhatsApp or your messaging app with the text already in it. You press send, from your own number.</p>
+
+    <h2>What this is NOT</h2>
+
+    <div class="note">
+      <p><strong>There is no risk score.</strong> No percentage, no band, no ranking, no "72% likely to drop out". A signal fired or it did not, and the numbers behind it are printed next to it. There is no weight on any signal and no arithmetic combining them beyond counting how many fired.</p>
+      <p><strong>It is not a prediction, and nothing here is validated.</strong> The thresholds are round numbers this tool chose. They have never been tested against real dropout outcomes — not your centre's, not anybody's — because this tool has no such data and neither does its author. <em>This is not a prediction and not a probability. It is three signals measured against thresholds this centre set itself, and it has never been checked against real dropout outcomes. Nothing here says a student will leave, and a student with no signal fired may still be about to go.</em> That sentence is printed on the screen with every assessment, and it goes out in the CSV export too.</p>
+      <p><strong>No rule of law is behind any figure here</strong>, and the tool cites none. A private course fee plan and the reminders about it are a matter between a centre and a family; no statute, board circular or scheme sets "three installments overdue" or "attendance under sixty per cent". Every threshold is the centre's own policy and the interface says so against each one.</p>
+      <p><strong>It decides nothing about a student.</strong> A flag is a prompt to pick up the phone. It is not a basis for withholding a result, for excluding anybody from a class, or for justifying a decision to a family.</p>
+    </div>
+
+    <h2>The fee ledger</h2>
+
+    <h3>Money is integer paise, and it adds back</h3>
+    <p>Every amount in this tool is an integer number of minor units — paise in India, centavos in the Philippines — from the form it is typed into, through the data file, to the pixel it is drawn on. No fee ever becomes a binary float, not even on its way to the screen.</p>
+    <p>That matters at the first installment. A fee of ₹24,500 over three installments is 816,666.66… paise each, which no amount of rounding makes come out even. The tool's rule is stated in one sentence, shown in the interface and pinned by a test that sweeps a range of totals and counts:</p>
+    <pre>An amount that does not divide evenly is split in whole minor units: every
+installment gets the floor of total ÷ count, and the whole remainder is added
+to the FIRST installment. The first installment is therefore the odd one and
+every later installment is identical, and the installments always add back to
+exactly the total.
+
+₹24,500 over three:   ₹8,166.68  +  ₹8,166.66  +  ₹8,166.66  =  ₹24,500.00</pre>
+    <p>The remainder goes on the first installment rather than the last for a practical reason: the centre collects the odd paise at admission, when the student is at the desk, and every figure it has to quote over the phone afterwards is a round one.</p>
+
+    <h3>How receipts find their installments</h3>
+    <p>Receipts are allocated oldest due date first. A part payment leaves its installment short by the difference and that installment stays open. A payment larger than the installment it lands on spills into the next one, so a parent who pays two months together is not told they are still behind. Anything past the end of the schedule is held as credit, not as a negative balance.</p>
+
+    <h3>A plan rescheduled mid-course</h3>
+    <p>A fee plan entry restates the <em>whole</em> schedule, not just the part still to come, and it carries the date it takes effect. Rescheduling in month three means appending a new plan effective from the day it was agreed: the old one stays in the ledger, the new one is the schedule in force from its date, and receipts already taken are allocated against it from the top. Ask the tool what the student owed before that date and it replays the earlier plan, because that is the plan that was in force then.</p>
+
+    <h3>Withdrawal and refunds</h3>
+    <p>A withdrawal entry stops the installments falling due after that date from being counted as owed. They stay on the schedule, struck through and labelled cancelled, and they are out of every total. A refund is money going back out and needs a reason written down; it reduces the pool before allocation, which un-allocates from the end of the schedule — where the money the centre is giving back actually sits.</p>
+
+    <h3>An installment due today is not late</h3>
+    <p>A student has the whole of the due date to pay. An installment becomes overdue the day after its due date, plus whatever grace period the centre has set. And days-late belongs to money still owed: an installment settled two months after its date reads simply as <em>paid</em>, because calling it sixty days overdue on the screen would be a small lie told in red.</p>
+
+    <h2>The three signals, and what each one does with no data</h2>
+
+    <p>This is the part of the tool that is easiest to get dangerously wrong. An empty result set that reads as an all-clear — no overdue items, no absences, nothing to worry about — is worse than no tool at all, because the centre stops looking.</p>
+
+    <table class="breakdown">
+      <tr><th>Signal</th><th>Fires when</th><th>With no data it says</th></tr>
+      <tr>
+        <td><strong>Overdue installments</strong></td>
+        <td>the number of installments past their due date (plus grace) and not fully covered reaches the centre's threshold</td>
+        <td><strong>"no fee plan recorded for this student"</strong> — not "owes nothing". A student nobody has given a schedule is a student the tool knows nothing about.</td>
+      </tr>
+      <tr>
+        <td><strong>Attendance</strong></td>
+        <td>attended ÷ held over the window falls below the centre's floor</td>
+        <td><strong>"no attendance data loaded"</strong>, or <strong>"no attendance recorded in this window"</strong> with the date of the last record — because a register nobody has kept up and a student nobody has marked are very different things, and the tool will not guess which.</td>
+      </tr>
+      <tr>
+        <td><strong>Test scores</strong></td>
+        <td>the average of the last few tests falls by the threshold, relative to the average of the few before them</td>
+        <td><strong>"3 test scores recorded; the trend needs 4"</strong> — not "steady".</td>
+      </tr>
+    </table>
+
+    <p>A signal with no data never counts as clear. The assessment is marked <em>incomplete</em>, the headline says so in those words — <em>"Incomplete: no signal fired, but 1 signal could not be measured — this is not an all-clear"</em> — and on the review board an incomplete student ranks <strong>above</strong> a student with nothing fired. A student nobody has measured is not a student who is doing well.</p>
+
+    <h2>Reminders: prepared here, sent by you</h2>
+
+    <p>This tool has no gateway credential and no code path that could send anything. It writes a draft and builds a link that opens WhatsApp or the messaging app on your own device with the text already in it. You read it, change it if you like, and press send — so the message comes from your number and reads as a person wrote it.</p>
+    <p>A prepared message shows as <em>prepared, not sent</em>, and it is marked sent only when you say you sent it. The ledger records that as <strong>your</strong> assertion, on the date you made it, and the two are different rows.</p>
+    <p>There are four drafts and they are deliberately flat in tone: the next installment; what is open, with an offer to re-plan the dates; a note about missed classes that mentions no money at all; and a thank-you for a payment received. There is no "final notice", no warning about cancelled admission, no mention of default. A tool that helps a centre lean on a family is a worse tool, not a more effective one. There is no bulk send and no class-wide message, so one student's fee position cannot reach another student.</p>
+
+    <h2>Who it's for</h2>
+    <p>Coaching centres, tuition classes, test-prep and competitive-exam institutes, computer-training centres and vocational institutes in <strong>India</strong> and the <strong>Philippines</strong> — anywhere a course fee is collected in installments and the person who chases the fees is also the person who teaches. Currency, dialling code and every threshold are settings, so the same binary serves ₹ and ₱.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o fee-installment-dropout-risk-tracker .
+./fee-installment-dropout-risk-tracker
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./fee-installment-dropout-risk-tracker -addr 127.0.0.1:8137 -data ~/centre-fees.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Thresholds &amp; data</strong>: set your centre's name, your currency and your dialling code, then read every threshold and change the ones that do not match how your centre works. Then add a student and give them a fee plan.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown at the top of the interface. It holds <strong>students' names, phone numbers, guardians' numbers, attendance and test scores</strong> — in a coaching centre, frequently personal data about children.</p>
+    <p><strong>Exactly who can read it:</strong> the operating-system user account that owns the file, and anyone with administrator or root access to that machine or to any backup or disk image of it. Nobody else. The file is written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you had. There is no account and no login inside this tool: everyone who can open the page can read every student, so if more than one person uses the machine, give each of them their own OS account.</p>
+    <p>No student identifier goes into a log — the tool logs nothing at all beyond three startup lines, no request paths and no names. No student identifier goes into an export's file name either: the downloads are <code>fee-ledger-export.csv</code> and <code>retention-review-export.csv</code>. Their contents are your register, so a copy of one deserves the same care as the register itself. Student ids are random rather than names or roll numbers, so an id in a URL says nothing about a child.</p>
+    <p>Nothing leaves the machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, and no SMS or WhatsApp gateway.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Append-only, with real corrections</h3>
+        <p>No edit, no delete, no back-dating. A correction is a new entry naming the one it supersedes; both stay visible for ever and the recording time is always the tool's own.</p>
+      </div>
+      <div class="feat">
+        <h3>Balances replayed, never stored</h3>
+        <p>Every total is worked out from the entries when you ask for it. Append a correction and last term's figure is right too — there is no stored number to go stale.</p>
+      </div>
+      <div class="feat">
+        <h3>Integer paise, with a stated rounding rule</h3>
+        <p>Never a float. An amount that will not divide evenly puts the whole remainder on the first installment, and the parts always add back to the total exactly.</p>
+      </div>
+      <div class="feat">
+        <h3>Three signals, no score</h3>
+        <p>Overdue installments, attendance over a window, the direction of the last few tests. Each with its threshold, its window, its values and the name of the setting that changes it.</p>
+      </div>
+      <div class="feat">
+        <h3>Every threshold is yours</h3>
+        <p>Grace days, overdue count, attendance window and floor, tests per side, the fall that counts, and how many signals it takes to flag. Change one and every student is re-measured.</p>
+      </div>
+      <div class="feat">
+        <h3>No data is never an all-clear</h3>
+        <p>A missing fee plan, an empty attendance window or too few tests report themselves loudly, mark the assessment incomplete, and rank the student above the quiet ones on the board.</p>
+      </div>
+      <div class="feat">
+        <h3>Reschedules, withdrawals, refunds</h3>
+        <p>A reschedule is a new plan from its own effective date. A withdrawal cancels what had not fallen due. A refund un-allocates from the end of the schedule and needs a reason.</p>
+      </div>
+      <div class="feat">
+        <h3>Reminders prepared, never sent</h3>
+        <p>Four flat, respectful drafts and a <code>wa.me</code> or <code>sms:</code> link you press yourself. Prepared and sent are separate rows, and sent is your own assertion.</p>
+      </div>
+      <div class="feat">
+        <h3>Two exports, no names in the file names</h3>
+        <p>The whole ledger, superseded rows included and marked; and a review board where each signal's threshold travels with its verdict, under the disclaimer.</p>
+      </div>
+    </div>
+
+    <h2>Where every figure comes from</h2>
+    <p>Every threshold is a field of one struct — <code>internal/centre/params.go</code> — editable in the interface, and described in the tool itself alongside its value. All of the descriptions say a version of the same honest thing.</p>
+
+    <details class="assumptions">
+      <summary>Every threshold, and what it is based on</summary>
+      <p><strong>Grace days after a due date — 0.</strong> This centre's own policy. No rule sets a grace period on a private course fee.</p>
+      <p><strong>Overdue installments that fire the fee signal — 2.</strong> This tool's own convention, chosen as a round number. Not calibrated against any outcome.</p>
+      <p><strong>Days of attendance counted — 30.</strong> This tool's own convention. Roughly a month of classes; change it to your batch's rhythm.</p>
+      <p><strong>Attendance floor — 60%.</strong> This centre's own policy. Some boards and scholarship schemes set attendance minima for their own purposes; this tool quotes none of them and asserts no link to any of them.</p>
+      <p><strong>Tests compared each side — 2.</strong> This tool's own convention. Two against two is the smallest comparison that is not one bad day.</p>
+      <p><strong>Fall in the test average that fires — 15%.</strong> This tool's own convention, as a relative fall in the average. Not calibrated against any outcome.</p>
+      <p><strong>Signals needed to flag — 2 of 3.</strong> This tool's own convention. Two of three keeps a single late installment from flagging a student who is otherwise fine.</p>
+      <p><strong>Dialling code — 91.</strong> Yours to set; 63 for the Philippines. It completes a number typed without one when a message link is built, and the interface shows the completed number before you open a link, because a wrong code messages a stranger about somebody's child.</p>
+      <p><strong>Fees, late fees and penalties — none shipped, anywhere.</strong> A course fee is whatever the centre charges, and this tool asserts no figure, no table and no penalty rate. You type in your own plan.</p>
+    </details>
+
+    <div class="note">
+      <p>This is a retention aid and a fee register. It is not accounting software, not a receipt book, not a payment gateway and not advice. It submits nothing on your behalf, charges nobody, and is connected to no portal, bank or school system.</p>
+      <p>It knows only what you typed in: a payment you did not record is a payment it thinks you never received, and a student with no attendance rows is a student it cannot say anything about — which it tells you rather than quietly showing a reassuring number.</p>
+      <p>Students and their families are entitled to know that their attendance, marks and fee position are kept and looked at. That conversation is yours to have; this tool cannot have it for you.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
